@@ -47,7 +47,7 @@
     }
   },
   "bin": {
-    "oxlint-ratchet": "./dist/ratchet-cli.js"
+    "oxlint-ratchet": "dist/ratchet-cli.js"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/ratchet-cli.js",
