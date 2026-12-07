@@ -1,0 +1,71 @@
+{
+  "name": "@luxonis/oxlint-rules",
+  "version": "0.1.0",
+  "description": "Strict Oxlint JS plugin rules and a baseline ratchet CLI for agent-era TypeScript, Vitest, Effect, React, and Cloudflare Durable Objects codebases.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Luxonis",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luxonis/oxlint-rules.git"
+  },
+  "homepage": "https://github.com/luxonis/oxlint-rules#readme",
+  "bugs": {
+    "url": "https://github.com/luxonis/oxlint-rules/issues"
+  },
+  "keywords": [
+    "oxlint",
+    "oxlint-plugin",
+    "eslint",
+    "linter",
+    "ratchet",
+    "typescript",
+    "vitest",
+    "effect",
+    "cloudflare",
+    "durable-objects",
+    "react"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ratchet": {
+      "types": "./dist/ratchet.d.ts",
+      "import": "./dist/ratchet.js"
+    }
+  },
+  "bin": {
+    "oxlint-ratchet": "./dist/ratchet-cli.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/ratchet-cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "oxlint --disable-nested-config --deny-warnings",
+    "prepublishOnly": "pnpm build && pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "^1.96.0"
+  },
+  "peerDependencies": {
+    "oxlint": ">=1.96.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "oxlint": "1.96.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}
