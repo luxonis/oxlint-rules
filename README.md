@@ -48,6 +48,7 @@ export default defineConfig({
 
 | Rule | What it enforces |
 | --- | --- |
+| `file-statement-budget` | Emits one diagnostic per 25 executable statements above a file budget (default `{ max: 700 }`, ignoring imports, types, and formatting) so `oxlint-ratchet` blocks monolith growth and locks in splits. |
 | `no-explaining-comments` | Allows only `SAFETY:` notes, tool directives, and link-only comments; bans prose explanations that drift from code. |
 | `no-identity-functions` | Disallows functions that return their sole parameter unchanged or only re-type it (generic inference helpers with constraints are allowed). |
 | `no-inner-return-types` | Lets internal functions infer their return types; keeps explicit annotations for exports, public methods of exported classes, overrides, type predicates, `never`, and recursive functions. |

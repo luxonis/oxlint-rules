@@ -10,6 +10,7 @@ export default defineConfig({
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "luxonis-rules/durable-objects-sleep": "error",
+    "luxonis-rules/file-statement-budget": "error",
     "luxonis-rules/no-effect-catch-succeed": "error",
     "luxonis-rules/no-effect-die-string": "error",
     "luxonis-rules/no-explaining-comments": "error",

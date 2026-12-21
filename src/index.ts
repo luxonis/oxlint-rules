@@ -1,6 +1,7 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 
 import { durableObjectsSleepRule } from "./rules/durable-objects-sleep.ts";
+import { fileStatementBudgetRule } from "./rules/file-statement-budget.ts";
 import { noClockWaitsRule } from "./rules/no-clock-waits.ts";
 import { noCrossUnitImportsRule } from "./rules/no-cross-unit-imports.ts";
 import { noEffectCatchSucceedRule } from "./rules/no-effect-catch-succeed.ts";
@@ -21,6 +22,7 @@ import { sqlOnlyTransactionsRule } from "./rules/sql-only-transactions.ts";
 
 export {
   durableObjectsSleepRule,
+  fileStatementBudgetRule,
   noClockWaitsRule,
   noCrossUnitImportsRule,
   noEffectCatchSucceedRule,
@@ -42,6 +44,7 @@ export {
 
 export const rules = {
   "durable-objects-sleep": durableObjectsSleepRule,
+  "file-statement-budget": fileStatementBudgetRule,
   "no-clock-waits": noClockWaitsRule,
   "no-cross-unit-imports": noCrossUnitImportsRule,
   "no-effect-catch-succeed": noEffectCatchSucceedRule,
@@ -63,6 +66,7 @@ export const rules = {
 
 export const ruleGroups = {
   core: [
+    "file-statement-budget",
     "no-explaining-comments",
     "no-identity-functions",
     "no-inner-return-types",

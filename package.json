@@ -1,6 +1,6 @@
 {
   "name": "@luxonis/oxlint-rules",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Strict Oxlint JS plugin rules and a baseline ratchet CLI for agent-era TypeScript, Vitest, Effect, React, and Cloudflare Durable Objects codebases.",
   "license": "MIT",
   "type": "module",

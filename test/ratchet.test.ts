@@ -6,6 +6,9 @@ import { describe, expect, it } from "vitest";
 
 import { evaluateRatchet, formatBaseline, nextBaseline, parseBaseline, parseOxlintReport, runRatchet } from "../src/ratchet.ts";
 
+const makeStatements = (count: number, separator = "\n") =>
+  Array.from({ length: count }, (_, index) => `export const item${String(index)} = ${String(index)};`).join(separator);
+
 describe("parseOxlintReport", () => {
   it("normalizes hyphenated plugin codes and backslashes", () => {
     const report = JSON.stringify({
@@ -262,6 +265,92 @@ describe("runRatchet end-to-end with real oxlint", () => {
       });
 
       expect(update).toEqual({ exitCode: 0, stdout: "", stderr: "" });
+      expect(JSON.parse(readFileSync(join(dir, baselineFile), "utf8"))).toEqual({});
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("ratchets file-statement-budget down as code splits while ignoring reformatting", () => {
+    const dir = mkdtempSync(join(tmpdir(), "oxlint-ratchet-budget-"));
+
+    try {
+      const configFile = "oxlint.ratchet.config.mjs";
+      const baselineFile = "oxlint.ratchet.json";
+
+      writeFileSync(
+        join(dir, configFile),
+        [
+          `export default {`,
+          `  categories: { correctness: "off" },`,
+          `  jsPlugins: [{ name: "luxonis-rules", specifier: ${JSON.stringify(pluginEntry)} }],`,
+          `  rules: { "luxonis-rules/file-statement-budget": ["error", { max: 5 }] },`,
+          `};`,
+        ].join("\n"),
+      );
+      writeFileSync(join(dir, "module.ts"), `${makeStatements(30)}\n`);
+
+      const init = runRatchet({
+        cwd: dir,
+        config: configFile,
+        baseline: baselineFile,
+        mode: { kind: "init" },
+        oxlintBin,
+      });
+
+      expect(init).toEqual({ exitCode: 0, stdout: "", stderr: "" });
+      expect(JSON.parse(readFileSync(join(dir, baselineFile), "utf8"))).toEqual({
+        "module.ts": { "luxonis-rules/file-statement-budget": 1 },
+      });
+
+      writeFileSync(join(dir, "module.ts"), `${makeStatements(30, " ")}\n`);
+
+      const reformatted = runRatchet({
+        cwd: dir,
+        config: configFile,
+        baseline: baselineFile,
+        mode: { kind: "check" },
+        oxlintBin,
+      });
+
+      expect(reformatted).toEqual({ exitCode: 0, stdout: "", stderr: "" });
+
+      writeFileSync(join(dir, "module.ts"), `${makeStatements(31)}\n`);
+
+      const grown = runRatchet({
+        cwd: dir,
+        config: configFile,
+        baseline: baselineFile,
+        mode: { kind: "check" },
+        oxlintBin,
+      });
+
+      expect(grown.exitCode).toBe(1);
+      expect(grown.stderr).toContain("module.ts: luxonis-rules/file-statement-budget has 2, the ratchet allows 1.");
+
+      writeFileSync(join(dir, "module.ts"), `${makeStatements(5)}\n`);
+      writeFileSync(join(dir, "extracted.ts"), `${makeStatements(5)}\n`);
+
+      const shrunk = runRatchet({
+        cwd: dir,
+        config: configFile,
+        baseline: baselineFile,
+        mode: { kind: "check" },
+        oxlintBin,
+      });
+
+      expect(shrunk.exitCode).toBe(1);
+      expect(shrunk.stderr).toContain("fell below");
+
+      const updated = runRatchet({
+        cwd: dir,
+        config: configFile,
+        baseline: baselineFile,
+        mode: { kind: "update" },
+        oxlintBin,
+      });
+
+      expect(updated).toEqual({ exitCode: 0, stdout: "", stderr: "" });
       expect(JSON.parse(readFileSync(join(dir, baselineFile), "utf8"))).toEqual({});
     } finally {
       rmSync(dir, { recursive: true, force: true });
